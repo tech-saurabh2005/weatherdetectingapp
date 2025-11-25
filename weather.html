@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather App</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to right, #76b2fe, #b69efe);
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: white;
+      padding: 25px;
+      width: 350px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0px 5px 25px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 90%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #aaa;
+      font-size: 16px;
+      margin-bottom: 15px;
+    }
+
+    button {
+      padding: 10px 20px;
+      background: #4a6cf7;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background: #3454d1;
+    }
+
+    .weather-box {
+      margin-top: 20px;
+      font-size: 18px;
+    }
+
+    .weather-box img {
+      width: 70px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Weather App</h2>
+
+    <input type="text" id="cityInput" placeholder="Enter city e.g. London" />
+    <button onclick="getWeather()">Get Weather</button>
+
+    <div class="weather-box" id="weatherResult"></div>
+  </div>
+
+  <script>
+    async function getWeather() {
+      const city = document.getElementById("cityInput").value;
+      const result = document.getElementById("weatherResult");
+
+      if (city === "") {
+        result.innerHTML = "<p>Please enter a city name.</p>";
+        return;
+      }
+
+      const apiKey = "713c03086fcf46c2ac1124331251711";
+      const url = `http://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${city}&aqi=yes`;
+
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data.error) {
+          result.innerHTML = `<p style="color:red;">${data.error.message}</p>`;
+          return;
+        }
+
+        result.innerHTML = `
+          <h3>${data.location.name}, ${data.location.country}</h3>
+          <img src="https:${data.current.condition.icon}" alt="Weather Icon" />
+          <p><strong>Temperature:</strong> ${data.current.temp_c}°C</p>
+          <p>${data.current.condition.text}</p>
+        `;
+      } catch (error) {
+        result.innerHTML = "<p>There was an error fetching the data.</p>";
+      }
+    }
+  </script>
+
+</body>
+</html>
